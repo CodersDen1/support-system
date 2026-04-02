@@ -62,9 +62,10 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    const isSecure = process.env.COOKIE_SECURE === 'true';
     response.cookies.set('admin_token', token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
+      secure: isSecure,
       sameSite: 'lax',
       maxAge: 86400, // 24 hours
       path: '/',
