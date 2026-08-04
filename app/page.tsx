@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { CATEGORIES, PRIORITIES } from '@/lib/validations';
 import PublicLayout from '@/components/PublicLayout';
 import CustomSelect from '@/components/CustomSelect';
-import { Send, CheckCircle, AlertCircle, ChevronRight, Headset } from 'lucide-react';
+import { Send, CheckCircle, AlertCircle, ChevronRight, Headset, Lock, ShieldCheck } from 'lucide-react';
 
 interface Website {
   id: string;
@@ -12,8 +12,20 @@ interface Website {
   slug: string;
 }
 
+// Credentials from the incoming app link: ?a=<app>&t=<expiry>&s=<signature>
+interface AppLink {
+  app: string;
+  app_expires: string | null;
+  app_signature: string | null;
+}
+
 export default function SubmitTicketPage() {
   const [websites, setWebsites] = useState<Website[]>([]);
+  // The app the user came from; locks the Service field
+  const [appName, setAppName] = useState<string | null>(null);
+  const [signedLink, setSignedLink] = useState<AppLink | null>(null);
+  const [lockedWebsite, setLockedWebsite] = useState<Website | null>(null);
+  const [appError, setAppError] = useState('');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [ticketInfo, setTicketInfo] = useState<{ ticket_number: string; id: string } | null>(null);
@@ -38,6 +50,50 @@ export default function SubmitTicketPage() {
       .catch(() => {});
   }, []);
 
+  // Read the app link off the URL and let the server resolve it. Reading on the
+  // client keeps this page statically renderable (no useSearchParams/Suspense).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    // tolerate a='app-name' — quotes sometimes survive the redirect
+    const strip = (v: string | null) => v?.trim().replace(/^['"]+|['"]+$/g, '') ?? '';
+    const app = strip(params.get('a'));
+    if (!app) return;
+
+    const expires = strip(params.get('t'));
+    const signature = strip(params.get('s'));
+    setAppName(app);
+
+    const qs = new URLSearchParams({ a: app });
+    if (expires) qs.set('t', expires);
+    if (signature) qs.set('s', signature);
+
+    fetch(`/api/app-link?${qs.toString()}`)
+      .then(async res => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error || 'lookup failed');
+        return data;
+      })
+      .then((data: { verified?: boolean; website?: Website; reason?: string }) => {
+        if (data.website) {
+          setLockedWebsite(data.website);
+          setForm(prev => ({ ...prev, website_id: data.website!.id }));
+          setErrors(prev => {
+            const next = { ...prev };
+            delete next.website_id;
+            return next;
+          });
+        }
+        // Only carry the signature forward once the server has accepted it —
+        // posting one it already rejected would just fail the submit.
+        if (data.verified) {
+          setSignedLink({ app, app_expires: expires || null, app_signature: signature });
+        } else if (data.reason) {
+          setAppError(data.reason);
+        }
+      })
+      .catch(() => setAppError('Could not verify the application you came from'));
+  }, []);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
@@ -60,7 +116,7 @@ export default function SubmitTicketPage() {
       const res = await fetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify(signedLink ? { ...form, ...signedLink } : form),
       });
 
       const data = await res.json();
@@ -102,7 +158,7 @@ export default function SubmitTicketPage() {
             <a href={`/ticket/${ticketInfo.id}`} className="btn btn-primary">
               View Ticket <ChevronRight size={16} />
             </a>
-            <button onClick={() => { setSubmitted(false); setForm({ website_id: '', user_name: '', user_email: '', user_phone: '', subject: '', description: '', category: 'general_inquiry', priority: 'medium' }); }} className="btn btn-secondary">
+            <button onClick={() => { setSubmitted(false); setForm({ website_id: lockedWebsite?.id ?? '', user_name: '', user_email: '', user_phone: '', subject: '', description: '', category: 'general_inquiry', priority: 'medium' }); }} className="btn btn-secondary">
               Submit Another
             </button>
           </div>
@@ -133,7 +189,12 @@ export default function SubmitTicketPage() {
               <span className="hero-services-label">Services we support</span>
               <div className="hero-services-list">
                 {websites.map(w => (
-                  <span key={w.id} className="hero-service-chip">{w.name}</span>
+                  <span
+                    key={w.id}
+                    className={`hero-service-chip ${lockedWebsite?.id === w.id ? 'hero-service-chip-active' : ''}`}
+                  >
+                    {w.name}
+                  </span>
                 ))}
               </div>
             </div>
@@ -162,8 +223,13 @@ export default function SubmitTicketPage() {
                 <CustomSelect
                   id="website_id"
                   placeholder="Select a service..."
-                  options={websites.map(w => ({ value: w.id, label: w.name }))}
+                  options={
+                    lockedWebsite
+                      ? [{ value: lockedWebsite.id, label: lockedWebsite.name }]
+                      : websites.map(w => ({ value: w.id, label: w.name }))
+                  }
                   value={form.website_id}
+                  disabled={!!lockedWebsite}
                   onChange={(val) => {
                     setForm(prev => ({ ...prev, website_id: val }));
                     if (errors.website_id) {
@@ -171,6 +237,25 @@ export default function SubmitTicketPage() {
                     }
                   }}
                 />
+                {lockedWebsite && (
+                  <span className="form-hint">
+                    {signedLink ? <ShieldCheck size={11} /> : <Lock size={11} />}
+                    This ticket will be raised for {lockedWebsite.name}
+                    {signedLink ? ' (verified link).' : '.'}
+                  </span>
+                )}
+                {appError && !lockedWebsite && (
+                  <span className="form-hint form-hint-warning">
+                    <AlertCircle size={11} />
+                    {appName ? `${appError} ("${appName}") — please pick your service.` : appError}
+                  </span>
+                )}
+                {appError && lockedWebsite && (
+                  <span className="form-hint form-hint-warning">
+                    <AlertCircle size={11} />
+                    {appError}
+                  </span>
+                )}
                 {errors.website_id && <span className="form-error">{errors.website_id[0]}</span>}
               </div>
 

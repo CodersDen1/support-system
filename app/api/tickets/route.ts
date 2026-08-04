@@ -1,12 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { createTicketSchema } from '@/lib/validations';
+import { verifyAppLink } from '@/lib/appLink';
 
 // POST /api/tickets — Create a new support ticket
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const parsed = createTicketSchema.safeParse(body);
+
+    // If the caller presents a signed app link, the signature — not the posted
+    // website_id — decides which app this ticket belongs to.
+    const link = await verifyAppLink(body?.app, body?.app_expires, body?.app_signature);
+    if (link.status === 'invalid') {
+      return NextResponse.json(
+        { error: link.reason, details: { website_id: [link.reason] } },
+        { status: 400 }
+      );
+    }
+
+    const parsed = createTicketSchema.safeParse(
+      link.status === 'verified'
+        ? { ...body, website_id: link.website.id }
+        : body
+    );
 
     if (!parsed.success) {
       return NextResponse.json(

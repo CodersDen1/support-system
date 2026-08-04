@@ -28,6 +28,15 @@ export const PRIORITIES = [
   { value: 'urgent', label: 'Urgent', color: '#ef4444' },
 ] as const;
 
+// ─── App Origin (?a= param) ────────────────────────────────
+
+/**
+ * Canonical form of an app identifier. "Bayyn.ai", "bayyn-ai" and "BAYYN_AI"
+ * all collapse to "bayynai" so links are forgiving about spelling — and,
+ * critically, so both sides of the HMAC sign the exact same bytes.
+ */
+export const normalizeApp = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
 // ─── Zod Schemas ───────────────────────────────────────────
 
 export const createTicketSchema = z.object({

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Lock } from 'lucide-react';
 
 interface Option {
   value: string;
@@ -14,9 +14,11 @@ interface CustomSelectProps {
   onChange: (value: string) => void;
   placeholder?: string;
   id?: string;
+  /** Locks the select — value is fixed and the menu cannot be opened */
+  disabled?: boolean;
 }
 
-export default function CustomSelect({ options, value, onChange, placeholder = 'Select...', id }: CustomSelectProps) {
+export default function CustomSelect({ options, value, onChange, placeholder = 'Select...', id, disabled = false }: CustomSelectProps) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -32,18 +34,27 @@ export default function CustomSelect({ options, value, onChange, placeholder = '
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
+  // A locked select must never keep a stale menu on screen
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
+
   return (
     <div className="custom-select" ref={ref} id={id}>
       <button
         type="button"
-        className={`custom-select-trigger ${open ? 'open' : ''} ${!selected ? 'placeholder' : ''}`}
-        onClick={() => setOpen(prev => !prev)}
-        aria-expanded={open}
+        className={`custom-select-trigger ${open ? 'open' : ''} ${!selected ? 'placeholder' : ''} ${disabled ? 'locked' : ''}`}
+        onClick={() => { if (!disabled) setOpen(prev => !prev); }}
+        aria-expanded={disabled ? undefined : open}
+        aria-disabled={disabled || undefined}
+        disabled={disabled}
       >
         <span>{selected ? selected.label : placeholder}</span>
-        <ChevronDown size={16} className={`custom-select-arrow ${open ? 'rotated' : ''}`} />
+        {disabled
+          ? <Lock size={14} className="custom-select-arrow" />
+          : <ChevronDown size={16} className={`custom-select-arrow ${open ? 'rotated' : ''}`} />}
       </button>
-      {open && (
+      {open && !disabled && (
         <ul className="custom-select-menu" role="listbox">
           {options.map(opt => (
             <li

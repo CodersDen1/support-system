@@ -181,6 +181,19 @@ h4 { font-size: 1rem; }
   margin-top: 2px;
 }
 
+.form-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  color: #71717a;
+  margin-top: 6px;
+}
+
+.form-hint-warning {
+  color: #b45309;
+}
+
 .form-alert {
   display: flex;
   align-items: center;
@@ -564,6 +577,13 @@ h4 { font-size: 1rem; }
   font-size: 0.78rem;
   color: rgba(255,255,255,0.6);
   font-weight: 500;
+}
+
+/* The service the user arrived from (?a=…) */
+.hero-service-chip-active {
+  background: rgba(255,255,255,0.16);
+  border-color: rgba(255,255,255,0.32);
+  color: #ffffff;
 }
 
 .hero-right {
@@ -1842,6 +1862,16 @@ h4 { font-size: 1rem; }
 
 .custom-select-trigger.placeholder span {
   color: #a1a1aa;
+}
+
+/* Locked by the ?a= app param — value is fixed, menu never opens */
+.custom-select-trigger.locked,
+.custom-select-trigger.locked:hover {
+  background-color: #fafafa;
+  border-color: #e4e4e7;
+  color: #52525b;
+  cursor: not-allowed;
+  opacity: 1;
 }
 
 .custom-select-arrow {
