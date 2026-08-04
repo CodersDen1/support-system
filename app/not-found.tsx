@@ -7,9 +7,12 @@ export default function NotFound() {
     <PublicLayout>
       <div className="empty-state">
         <AlertCircle size={48} />
-        <h3>Page Not Found</h3>
-        <p>The page you&apos;re looking for doesn&apos;t exist or may have been moved.</p>
-        <Link href="/" className="btn btn-primary" style={{ marginTop: 16 }}>Go Home</Link>
+        <h3>Page not found</h3>
+        <p>That page doesn&apos;t exist, or it has moved.</p>
+        <div className="empty-state-actions">
+          <Link href="/" className="btn btn-primary">Submit a ticket</Link>
+          <Link href="/track" className="btn btn-secondary">Track a ticket</Link>
+        </div>
       </div>
     </PublicLayout>
   );

@@ -464,8 +464,21 @@ h4 { font-size: 1rem; }
   font-weight: 600;
 }
 
+/* Default: content sits in a centred column with real page gutters.
+   Without this, pages that aren't the full-bleed hero (ticket detail, 404)
+   render flush against the viewport edge. */
 .public-main {
   flex: 1;
+  width: 100%;
+  max-width: var(--max-content-width);
+  margin: 0 auto;
+  padding: 40px;
+}
+
+/* Opt out for the edge-to-edge hero split. Must follow .public-main. */
+.public-main-full {
+  max-width: none;
+  padding: 0;
 }
 
 /* ─── Hero Split Layout ─────────────────────────────────── */
@@ -948,12 +961,19 @@ h4 { font-size: 1rem; }
 }
 
 .stat-card-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.75rem;
   font-weight: 600;
   color: #a1a1aa;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   margin-bottom: 8px;
+}
+
+.stat-card-label svg {
+  flex-shrink: 0;
 }
 
 .stat-card-value {
@@ -2100,4 +2120,587 @@ h4 { font-size: 1rem; }
 
 .public-layout .tracker-result .table-ticket-number {
   color: #4f46e5;
+}
+
+/* ════════════════════════════════════════════════════════════
+   TICKET DETAIL — the ticket reads as a document, and the
+   conversation reads as a timeline
+   ════════════════════════════════════════════════════════════ */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 24px;
+  padding: 6px 10px 6px 6px;
+  margin-left: -6px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #71717a;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.back-link:hover {
+  color: #1a1a2e;
+  background: #f4f4f5;
+}
+
+.ticket-header {
+  padding-bottom: 28px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.ticket-header-tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+/* The reference number is the one piece of data people copy, read aloud and
+   paste into the tracker — so it gets monospace and a surface of its own. */
+.ticket-ref {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #1a1a2e;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  border-radius: var(--radius-sm);
+  padding: 3px 9px;
+}
+
+.ticket-title {
+  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 12px;
+  text-wrap: balance;
+}
+
+.ticket-submeta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: #71717a;
+}
+
+.ticket-submeta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ticket-submeta-item svg {
+  color: #a1a1aa;
+  flex-shrink: 0;
+}
+
+/* ─── Section headings ──────────────────────────────────── */
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: #a1a1aa;
+  margin-bottom: 14px;
+}
+
+.section-heading-lead {
+  margin-bottom: 18px;
+}
+
+.section-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f4f4f5;
+  color: #52525b;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.conversation-empty {
+  padding: 28px;
+  border: 1px dashed #e4e4e7;
+  border-radius: 12px;
+  background: #fafafa;
+  text-align: center;
+  font-size: 0.88rem;
+  color: #a1a1aa;
+}
+
+/* ─── The thread spine ──────────────────────────────────────
+   A continuous rule behind the avatars: the conversation is a
+   chronology, and the line is what makes that legible at a glance. */
+.comment-thread {
+  position: relative;
+}
+
+/* Aligned to the avatar's centre: 16px card padding + half of the 36px
+   avatar, less half the rule's own width. The opaque cards paint over it,
+   so the rule shows only in the gutters — reading as a connector between
+   one message and the next. */
+.comment-thread::before {
+  content: '';
+  position: absolute;
+  left: 33px;
+  top: 12px;
+  bottom: 12px;
+  width: 2px;
+  background: #e4e4e7;
+}
+
+/* A single message has nothing to connect to. */
+.comment-thread:has(.comment-item:only-child)::before {
+  display: none;
+}
+
+.comment-box-error {
+  margin-bottom: 12px;
+}
+
+.comment-box-hint {
+  font-size: 0.8rem;
+  color: #a1a1aa;
+}
+
+.ticket-meta-value-date {
+  font-size: 0.78rem;
+}
+
+/* ─── Empty states ──────────────────────────────────────── */
+.empty-state-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   ACCESSIBILITY
+   ════════════════════════════════════════════════════════════ */
+
+/* The design sets `outline: none` on inputs, selects and textareas, which left
+   keyboard users with no visible focus anywhere. Restore it — only for keyboard
+   focus, so mouse clicks stay clean.
+   The compound selectors below are deliberate: `.comment-box textarea` and
+   friends outrank a bare `:focus-visible`, so a single-class rule would lose. */
+:focus-visible {
+  outline: 2px solid #1a1a2e;
+  outline-offset: 2px;
+}
+
+.comment-box textarea:focus-visible,
+.table-search input:focus-visible,
+.table-filters select:focus-visible,
+.public-layout .form-input:focus-visible,
+.public-layout .form-select:focus-visible,
+.public-layout .form-textarea:focus-visible,
+.admin-layout .form-input:focus-visible,
+.admin-layout .form-select:focus-visible,
+.admin-layout .form-textarea:focus-visible {
+  outline: 2px solid #1a1a2e;
+  outline-offset: 2px;
+}
+
+/* On the dark hero and dark surfaces, ink-on-ink is invisible. */
+.hero-left :focus-visible,
+.hero-left a:focus-visible,
+.hero-left button:focus-visible {
+  outline-color: #ffffff;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -100px;
+  z-index: 300;
+  padding: 10px 16px;
+  background: #1a1a2e;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   ADMIN — mobile navigation
+   Previously driven by inline styles plus a styled-jsx attribute
+   selector that could never match React's rendered style attribute,
+   so the overlay was dead and the toggle relied on !important.
+   ════════════════════════════════════════════════════════════ */
+.admin-mobile-toggle {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 300;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: var(--radius-md);
+  color: #1a1a2e;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.admin-mobile-toggle:hover {
+  background: #fafafa;
+}
+
+.admin-overlay {
+  display: none;
+}
+
+.admin-sidebar-label-spaced {
+  margin-top: 8px;
+}
+
+.admin-logout-btn {
+  padding: 6px;
+}
+
+@media (max-width: 768px) {
+  .admin-mobile-toggle {
+    display: flex;
+  }
+
+  .admin-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(26, 26, 46, 0.45);
+    z-index: 199;
+  }
+
+  /* Clear the fixed toggle so it never sits on top of page content. */
+  .admin-content {
+    padding-top: 68px;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   ADMIN DASHBOARD — distribution lists and recent activity
+   ════════════════════════════════════════════════════════════ */
+.admin-topbar-sub {
+  color: #a1a1aa;
+  font-size: 0.88rem;
+  margin-top: 2px;
+}
+
+/* Icons in card titles were each carrying inline vertical-align patches;
+   one flex container does the job for all of them. */
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title svg {
+  color: #a1a1aa;
+  flex-shrink: 0;
+}
+
+.card-header-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #71717a;
+  transition: color var(--transition-fast);
+}
+
+.card-header-link:hover {
+  color: #1a1a2e;
+}
+
+.card-empty {
+  color: #a1a1aa;
+  font-size: 0.88rem;
+}
+
+.card-stacked {
+  margin-top: 16px;
+}
+
+/* ─── Breakdown rows ────────────────────────────────────────
+   Label and count on one line, with a proportion bar beneath scaled
+   to the largest bucket — the shape of the distribution at a glance. */
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.breakdown-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.breakdown-label {
+  font-size: 0.88rem;
+  color: #52525b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breakdown-label-cap {
+  text-transform: capitalize;
+}
+
+.breakdown-count {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdown-bar {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 4px;
+  border-radius: 2px;
+  background: #f0f0f2;
+  overflow: hidden;
+}
+
+.breakdown-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill, 0%);
+  background: #1a1a2e;
+  border-radius: 2px;
+}
+
+/* ─── Recent tickets list ───────────────────────────────── */
+.recent-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.recent-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  margin: 0 -12px;
+  border-radius: var(--radius-md);
+  border-bottom: 1px solid #f0f0f2;
+  color: inherit;
+  transition: background-color var(--transition-fast);
+}
+
+/* A trailing rule under the last row reads as a broken table edge. */
+.recent-item:last-child {
+  border-bottom: none;
+}
+
+.recent-item:hover {
+  background: #fafafa;
+}
+
+.recent-item-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-item-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.recent-item-meta {
+  font-size: 0.75rem;
+  color: #a1a1aa;
+}
+
+.badge-xs {
+  font-size: 0.65rem;
+}
+
+/* ════════════════════════════════════════════════════════════
+   ADMIN TICKET DETAIL
+   ════════════════════════════════════════════════════════════ */
+.ticket-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Compact controls for the sidebar — dense by intent, since an agent
+   scans and edits these repeatedly. */
+.form-group-tight {
+  margin-bottom: 12px;
+}
+
+.form-label-sm {
+  font-size: 0.78rem;
+}
+
+.form-select-sm {
+  padding: 6px 28px 6px 10px;
+  font-size: 0.82rem;
+}
+
+.quick-action {
+  margin-bottom: 8px;
+}
+
+.btn-resolve {
+  margin-bottom: 8px;
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+}
+
+.btn-resolve:hover:not(:disabled) {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+}
+
+/* An internal note is not going to the customer — the composer says so
+   before the agent types, not after. */
+.comment-box-internal {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.comment-box-internal textarea {
+  background-color: #fffdf5;
+  border-color: #fde68a;
+}
+
+.empty-state-action {
+  margin-top: 16px;
+}
+
+/* ════════════════════════════════════════════════════════════
+   TRACK + SUCCESS
+   ════════════════════════════════════════════════════════════ */
+.track-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tracker-result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.tracker-result-subject {
+  margin-top: 6px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* A definition list, because that is what this is: fields and their values. */
+.tracker-result-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.tracker-field-value {
+  margin-top: 5px;
+  text-transform: capitalize;
+}
+
+.success-message-last {
+  margin-bottom: 24px;
+}
+
+.success-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 420px) {
+  .tracker-result-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* ─── Ticket detail: small screens ──────────────────────── */
+@media (max-width: 768px) {
+  /* :not() keeps the full-bleed hero at zero padding — a bare .public-main
+     rule here would out-order .public-main-full and reintroduce gutters. */
+  .public-main:not(.public-main-full) {
+    padding: 28px 20px;
+  }
+
+  .ticket-header {
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+  }
+
+  .ticket-submeta {
+    gap: 6px 16px;
+  }
 }

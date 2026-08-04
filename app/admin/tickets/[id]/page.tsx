@@ -124,7 +124,7 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
       <div className="empty-state">
         <AlertCircle size={48} />
         <h3>{error || 'Ticket not found'}</h3>
-        <Link href="/admin/tickets" className="btn btn-primary" style={{ marginTop: 16 }}>Back to Tickets</Link>
+        <Link href="/admin/tickets" className="btn btn-primary empty-state-action">Back to Tickets</Link>
       </div>
     );
   }
@@ -137,15 +137,15 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
       )}
 
       {/* Top bar */}
-      <div style={{ marginBottom: 24 }}>
-        <Link href="/admin/tickets" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 16, color: '#71717a', fontSize: '0.88rem' }}>
-          <ArrowLeft size={16} /> Back to Tickets
-        </Link>
+      <Link href="/admin/tickets" className="back-link">
+        <ArrowLeft size={16} /> Back to Tickets
+      </Link>
 
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
+      <header className="ticket-header">
+        <div className="ticket-header-row">
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
-              <span className="table-ticket-number" style={{ fontSize: '0.95rem' }}>{ticket.ticket_number}</span>
+            <div className="ticket-header-tags">
+              <span className="ticket-ref">{ticket.ticket_number}</span>
               <span className={`badge badge-${ticket.status}`}>
                 {STATUSES.find(s => s.value === ticket.status)?.label || ticket.status}
               </span>
@@ -153,36 +153,40 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
                 {PRIORITIES.find(p => p.value === ticket.priority)?.label || ticket.priority}
               </span>
             </div>
-            <h1 style={{ fontSize: '1.4rem', marginBottom: 4 }}>{ticket.subject}</h1>
-            <p style={{ color: '#a1a1aa', fontSize: '0.85rem' }}>
-              <User size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 3 }} />
-              {ticket.user_name} ({ticket.user_email})
-              <span style={{ margin: '0 6px' }}>·</span>
-              <Clock size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 3 }} />
-              {formatDate(ticket.created_at)}
+            <h1 className="ticket-title">{ticket.subject}</h1>
+            <p className="ticket-submeta">
+              <span className="ticket-submeta-item">
+                <User size={14} aria-hidden="true" />
+                {ticket.user_name} ({ticket.user_email})
+              </span>
+              <span className="ticket-submeta-item">
+                <Clock size={14} aria-hidden="true" />
+                {formatDate(ticket.created_at)}
+              </span>
             </p>
           </div>
           <button className="btn btn-ghost btn-sm" onClick={fetchTicket} disabled={loading}>
             <RefreshCw size={14} /> Refresh
           </button>
         </div>
-      </div>
+      </header>
 
       <div className="ticket-detail-layout">
         {/* Main Content */}
         <div className="ticket-main">
           <div className="ticket-description">
-            <h3 style={{ marginBottom: 12, fontSize: '0.95rem' }}>Description</h3>
+            <h2 className="section-heading">Description</h2>
             <p className="ticket-description-text">{ticket.description}</p>
           </div>
 
           {/* Comments */}
-          <div>
-            <h3 style={{ marginBottom: 16 }}>Activity ({comments.length})</h3>
+          <section className="ticket-conversation">
+            <h2 className="section-heading section-heading-lead">
+              Activity
+              <span className="section-count">{comments.length}</span>
+            </h2>
             {comments.length === 0 ? (
-              <div className="card" style={{ textAlign: 'center', padding: 32, color: '#a1a1aa' }}>
-                No activity yet.
-              </div>
+              <p className="conversation-empty">No activity yet.</p>
             ) : (
               <div className="comment-thread">
                 {comments.map(comment => (
@@ -206,12 +210,16 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
                 ))}
               </div>
             )}
-          </div>
+          </section>
 
           {/* Reply Box */}
-          <div className="comment-box">
+          <div className={`comment-box${isInternal ? ' comment-box-internal' : ''}`}>
             <form onSubmit={handleReply}>
+              <label className="sr-only" htmlFor="admin-reply">
+                {isInternal ? 'Internal note' : 'Reply to customer'}
+              </label>
               <textarea
+                id="admin-reply"
                 placeholder={isInternal ? 'Write an internal note (not visible to customer)...' : 'Type your reply to customer...'}
                 value={replyContent}
                 onChange={(e) => setReplyContent(e.target.value)}
@@ -244,8 +252,7 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
             <h3>Quick Actions</h3>
             {ticket.status !== 'resolved' && ticket.status !== 'closed' && (
               <button
-                className="btn btn-sm btn-full"
-                style={{ marginBottom: 8, background: '#ecfdf5', color: '#059669', border: '1px solid #a7f3d0' }}
+                className="btn btn-sm btn-full btn-resolve"
                 onClick={() => updateTicket({ status: 'resolved' })}
                 disabled={updating}
               >
@@ -254,8 +261,7 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
             )}
             {ticket.status === 'resolved' && (
               <button
-                className="btn btn-sm btn-secondary btn-full"
-                style={{ marginBottom: 8 }}
+                className="btn btn-sm btn-secondary btn-full quick-action"
                 onClick={() => updateTicket({ status: 'closed' })}
                 disabled={updating}
               >
@@ -264,8 +270,7 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
             )}
             {ticket.status === 'closed' && (
               <button
-                className="btn btn-sm btn-secondary btn-full"
-                style={{ marginBottom: 8 }}
+                className="btn btn-sm btn-secondary btn-full quick-action"
                 onClick={() => updateTicket({ status: 'open' })}
                 disabled={updating}
               >
@@ -278,11 +283,10 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
           <div className="ticket-meta-card">
             <h3>Properties</h3>
 
-            <div className="form-group" style={{ marginBottom: 12 }}>
-              <label className="form-label" style={{ fontSize: '0.78rem' }}>Status</label>
+            <div className="form-group form-group-tight">
+              <label className="form-label form-label-sm">Status</label>
               <select
-                className="form-select"
-                style={{ padding: '6px 28px 6px 8px', fontSize: '0.82rem' }}
+                className="form-select form-select-sm"
                 value={ticket.status}
                 onChange={(e) => updateTicket({ status: e.target.value })}
                 disabled={updating}
@@ -293,11 +297,10 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
               </select>
             </div>
 
-            <div className="form-group" style={{ marginBottom: 12 }}>
-              <label className="form-label" style={{ fontSize: '0.78rem' }}>Priority</label>
+            <div className="form-group form-group-tight">
+              <label className="form-label form-label-sm">Priority</label>
               <select
-                className="form-select"
-                style={{ padding: '6px 28px 6px 8px', fontSize: '0.82rem' }}
+                className="form-select form-select-sm"
                 value={ticket.priority}
                 onChange={(e) => updateTicket({ priority: e.target.value })}
                 disabled={updating}
@@ -308,11 +311,10 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
               </select>
             </div>
 
-            <div className="form-group" style={{ marginBottom: 12 }}>
-              <label className="form-label" style={{ fontSize: '0.78rem' }}>Assigned Agent</label>
+            <div className="form-group form-group-tight">
+              <label className="form-label form-label-sm">Assigned Agent</label>
               <select
-                className="form-select"
-                style={{ padding: '6px 28px 6px 8px', fontSize: '0.82rem' }}
+                className="form-select form-select-sm"
                 value={ticket.assigned_agent_id || ''}
                 onChange={(e) => updateTicket({ assigned_agent_id: e.target.value || null })}
                 disabled={updating}
@@ -325,10 +327,9 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
             </div>
 
             <div className="form-group">
-              <label className="form-label" style={{ fontSize: '0.78rem' }}>Category</label>
+              <label className="form-label form-label-sm">Category</label>
               <select
-                className="form-select"
-                style={{ padding: '6px 28px 6px 8px', fontSize: '0.82rem' }}
+                className="form-select form-select-sm"
                 value={ticket.category}
                 onChange={(e) => updateTicket({ category: e.target.value })}
                 disabled={updating}
@@ -349,7 +350,7 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
             </div>
             <div className="ticket-meta-row">
               <span className="ticket-meta-label">Email</span>
-              <span className="ticket-meta-value" style={{ fontSize: '0.78rem' }}>{ticket.user_email}</span>
+              <span className="ticket-meta-value ticket-meta-value-date">{ticket.user_email}</span>
             </div>
             {ticket.user_phone && (
               <div className="ticket-meta-row">
@@ -372,16 +373,16 @@ export default function AdminTicketDetailPage({ params }: { params: Promise<{ id
             </div>
             <div className="ticket-meta-row">
               <span className="ticket-meta-label">Created</span>
-              <span className="ticket-meta-value" style={{ fontSize: '0.75rem' }}>{formatDate(ticket.created_at)}</span>
+              <span className="ticket-meta-value ticket-meta-value-date">{formatDate(ticket.created_at)}</span>
             </div>
             <div className="ticket-meta-row">
               <span className="ticket-meta-label">Updated</span>
-              <span className="ticket-meta-value" style={{ fontSize: '0.75rem' }}>{formatDate(ticket.updated_at)}</span>
+              <span className="ticket-meta-value ticket-meta-value-date">{formatDate(ticket.updated_at)}</span>
             </div>
             {ticket.resolved_at && (
               <div className="ticket-meta-row">
                 <span className="ticket-meta-label">Resolved</span>
-                <span className="ticket-meta-value" style={{ fontSize: '0.75rem' }}>{formatDate(ticket.resolved_at)}</span>
+                <span className="ticket-meta-value ticket-meta-value-date">{formatDate(ticket.resolved_at)}</span>
               </div>
             )}
           </div>

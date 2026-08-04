@@ -53,7 +53,7 @@ export default function TrackTicketPage() {
   };
 
   return (
-    <PublicLayout>
+    <PublicLayout variant="full">
       <div className="hero-split">
         {/* Left hero panel */}
         <div className="hero-left">
@@ -81,7 +81,7 @@ export default function TrackTicketPage() {
               <p>Use the details you received when you submitted your ticket.</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="submit-form-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <form onSubmit={handleSubmit} className="submit-form-body track-form">
               <div className="form-group form-group-full">
                 <label className="form-label" htmlFor="track-ticket-number">Ticket Number</label>
                 <input
@@ -117,41 +117,41 @@ export default function TrackTicketPage() {
 
             {result && (
               <div className="tracker-result">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
+                <div className="tracker-result-head">
                   <div>
                     <span className="table-ticket-number">{result.ticket_number}</span>
-                    <h3 style={{ marginTop: 6, fontSize: '1rem' }}>{result.subject}</h3>
+                    <h3 className="tracker-result-subject">{result.subject}</h3>
                   </div>
                   <span className={`badge badge-${result.status}`}>
                     {result.status.replace('_', ' ')}
                   </span>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
-                  <div>
-                    <span className="ticket-meta-label">Priority</span>
-                    <div style={{ marginTop: 4 }}>
+                <dl className="tracker-result-grid">
+                  <div className="tracker-field">
+                    <dt className="ticket-meta-label">Priority</dt>
+                    <dd className="tracker-field-value">
                       <span className={`badge badge-${result.priority}`}>{result.priority}</span>
-                    </div>
+                    </dd>
                   </div>
-                  <div>
-                    <span className="ticket-meta-label">Category</span>
-                    <div style={{ marginTop: 4 }}>
+                  <div className="tracker-field">
+                    <dt className="ticket-meta-label">Category</dt>
+                    <dd className="tracker-field-value">
                       <span className="ticket-meta-value">{result.category.replace('_', ' ')}</span>
-                    </div>
+                    </dd>
                   </div>
-                  <div>
-                    <span className="ticket-meta-label">Service</span>
-                    <div style={{ marginTop: 4 }}>
+                  <div className="tracker-field">
+                    <dt className="ticket-meta-label">Service</dt>
+                    <dd className="tracker-field-value">
                       <span className="ticket-meta-value">{result.website_name}</span>
-                    </div>
+                    </dd>
                   </div>
-                  <div>
-                    <span className="ticket-meta-label">Submitted</span>
-                    <div style={{ marginTop: 4 }}>
+                  <div className="tracker-field">
+                    <dt className="ticket-meta-label">Submitted</dt>
+                    <dd className="tracker-field-value">
                       <span className="ticket-meta-value">{formatDate(result.created_at)}</span>
-                    </div>
+                    </dd>
                   </div>
-                </div>
+                </dl>
                 <Link href={`/ticket/${result.id}`} className="btn btn-primary btn-full">
                   View Full Ticket <ExternalLink size={16} />
                 </Link>

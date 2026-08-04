@@ -151,10 +151,10 @@ export default function SubmitTicketPage() {
             Your support request has been received. Save your ticket number for tracking.
           </p>
           <div className="success-ticket-number">{ticketInfo.ticket_number}</div>
-          <p className="success-message" style={{ marginBottom: 24 }}>
-            You can track your ticket status anytime using this number and your email.
+          <p className="success-message success-message-last">
+            Keep this number — you&apos;ll need it, with your email, to track the ticket.
           </p>
-          <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <div className="success-actions">
             <a href={`/ticket/${ticketInfo.id}`} className="btn btn-primary">
               View Ticket <ChevronRight size={16} />
             </a>
@@ -168,7 +168,7 @@ export default function SubmitTicketPage() {
   }
 
   return (
-    <PublicLayout>
+    <PublicLayout variant="full">
       <div className="hero-split">
         {/* Left hero panel */}
         <div className="hero-left">

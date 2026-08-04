@@ -4,11 +4,22 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Headset, Mail, Phone, MapPin } from 'lucide-react';
 
-export default function PublicLayout({ children }: { children: React.ReactNode }) {
+interface PublicLayoutProps {
+  children: React.ReactNode;
+  /**
+   * 'contained' (default) centres content in a max-width column with page
+   * gutters. 'full' hands the full viewport width to the page — used by the
+   * edge-to-edge hero split on Submit and Track.
+   */
+  variant?: 'contained' | 'full';
+}
+
+export default function PublicLayout({ children, variant = 'contained' }: PublicLayoutProps) {
   const pathname = usePathname();
 
   return (
     <div className="public-layout">
+      <a href="#main" className="skip-link">Skip to content</a>
       <header className="public-header">
         <Link href="/" className="public-header-logo">
           <span className="logo-icon"><Headset size={18} /></span>
@@ -24,7 +35,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
         </nav>
       </header>
 
-      <main className="public-main">
+      <main id="main" className={`public-main${variant === 'full' ? ' public-main-full' : ''}`}>
         {children}
       </main>
 

@@ -75,19 +75,18 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="admin-layout">
       {/* Mobile menu toggle */}
       <button
-        className="btn btn-ghost"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        style={{
-          position: 'fixed', top: 12, left: 12, zIndex: 300,
-          display: 'none',
-        }}
-        id="mobile-menu-toggle"
+        type="button"
+        className="admin-mobile-toggle"
+        onClick={() => setSidebarOpen(open => !open)}
+        aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+        aria-expanded={sidebarOpen}
+        aria-controls="admin-sidebar"
       >
         {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
 
       {/* Sidebar */}
-      <aside className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
+      <aside id="admin-sidebar" className={`admin-sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="admin-sidebar-header">
           <Link href="/admin/dashboard" className="admin-sidebar-logo">
             <span className="logo-icon"><Headset size={16} /></span>
@@ -113,7 +112,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             );
           })}
 
-          <div className="admin-sidebar-label" style={{ marginTop: 8 }}>Public</div>
+          <div className="admin-sidebar-label admin-sidebar-label-spaced">Public</div>
           <Link href="/" className="admin-sidebar-link" target="_blank">
             <Globe size={18} />
             View Public Site
@@ -130,7 +129,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <div className="admin-sidebar-user-name">{agent.name}</div>
                 <div className="admin-sidebar-user-role">{agent.role.replace('_', ' ')}</div>
               </div>
-              <button className="btn btn-ghost btn-sm" onClick={handleLogout} title="Logout" style={{ padding: 6 }}>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm admin-logout-btn"
+                onClick={handleLogout}
+                title="Sign out"
+                aria-label="Sign out"
+              >
                 <LogOut size={16} />
               </button>
             </div>
@@ -146,20 +151,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div
-          style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)',
-            zIndex: 199, display: 'none',
-          }}
+          className="admin-overlay"
           onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
         />
       )}
-
-      <style jsx>{`
-        @media (max-width: 768px) {
-          #mobile-menu-toggle { display: flex !important; }
-          div[style*="display: none"][style*="zIndex: 199"] { display: block !important; }
-        }
-      `}</style>
     </div>
   );
 }

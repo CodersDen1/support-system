@@ -95,8 +95,11 @@ export default function TicketViewPage({ params }: { params: Promise<{ id: strin
         <div className="empty-state">
           <AlertCircle size={48} />
           <h3>{error || 'Ticket not found'}</h3>
-          <p>The ticket you&apos;re looking for doesn&apos;t exist or may have been removed.</p>
-          <Link href="/" className="btn btn-primary" style={{ marginTop: 16 }}>Go Home</Link>
+          <p>Check the ticket number and email you used, or submit a new request.</p>
+          <div className="empty-state-actions">
+            <Link href="/track" className="btn btn-primary">Track another ticket</Link>
+            <Link href="/" className="btn btn-secondary">Submit a ticket</Link>
+          </div>
         </div>
       </PublicLayout>
     );
@@ -104,39 +107,49 @@ export default function TicketViewPage({ params }: { params: Promise<{ id: strin
 
   return (
     <PublicLayout>
-      <Link href="/track" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginBottom: 20, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+      <Link href="/track" className="back-link">
         <ArrowLeft size={16} /> Back to Tracker
       </Link>
 
-      <div style={{ marginBottom: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8, flexWrap: 'wrap' }}>
-          <span className="table-ticket-number" style={{ fontSize: '0.9rem' }}>{ticket.ticket_number}</span>
+      <header className="ticket-header">
+        <div className="ticket-header-tags">
+          <span className="ticket-ref">{ticket.ticket_number}</span>
           <span className={`badge badge-${ticket.status}`}>{getStatusLabel(ticket.status)}</span>
           <span className={`badge badge-${ticket.priority}`}>{getPriorityLabel(ticket.priority)}</span>
         </div>
-        <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>{ticket.subject}</h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-          <Clock size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 4 }} />
-          Submitted on {formatDate(ticket.created_at)}
-          {ticket.website_name && <> · <Tag size={14} style={{ display: 'inline', verticalAlign: 'middle', marginRight: 2 }} /> {ticket.website_name}</>}
+        <h1 className="ticket-title">{ticket.subject}</h1>
+        <p className="ticket-submeta">
+          <span className="ticket-submeta-item">
+            <Clock size={14} aria-hidden="true" />
+            Submitted {formatDate(ticket.created_at)}
+          </span>
+          {ticket.website_name && (
+            <span className="ticket-submeta-item">
+              <Tag size={14} aria-hidden="true" />
+              {ticket.website_name}
+            </span>
+          )}
         </p>
-      </div>
+      </header>
 
       <div className="ticket-detail-layout">
         <div className="ticket-main">
           {/* Description */}
           <div className="ticket-description">
-            <h3 style={{ marginBottom: 12, fontSize: '0.95rem' }}>Issue Description</h3>
+            <h2 className="section-heading">Issue Description</h2>
             <p className="ticket-description-text">{ticket.description}</p>
           </div>
 
           {/* Comments */}
-          <div>
-            <h3 style={{ marginBottom: 16 }}>Conversation ({comments.length})</h3>
+          <section className="ticket-conversation">
+            <h2 className="section-heading section-heading-lead">
+              Conversation
+              <span className="section-count">{comments.length}</span>
+            </h2>
             {comments.length === 0 ? (
-              <div className="card" style={{ textAlign: 'center', padding: 32, color: 'var(--text-muted)' }}>
+              <p className="conversation-empty">
                 No replies yet. Our team will respond shortly.
-              </div>
+              </p>
             ) : (
               <div className="comment-thread">
                 {comments.map(comment => (
@@ -158,23 +171,25 @@ export default function TicketViewPage({ params }: { params: Promise<{ id: strin
                 ))}
               </div>
             )}
-          </div>
+          </section>
 
           {/* Reply Box */}
           {ticket.status !== 'closed' && (
             <div className="comment-box">
               <form onSubmit={handleReply}>
                 {replyError && (
-                  <div className="login-error" style={{ marginBottom: 10 }}>{replyError}</div>
+                  <div className="form-alert form-alert-error comment-box-error">{replyError}</div>
                 )}
+                <label className="sr-only" htmlFor="reply-content">Your reply</label>
                 <textarea
+                  id="reply-content"
                   placeholder="Type your reply..."
                   value={replyContent}
                   onChange={(e) => setReplyContent(e.target.value)}
                   required
                 />
                 <div className="comment-box-actions">
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  <span className="comment-box-hint">
                     Replying as {ticket.user_name}
                   </span>
                   <button type="submit" className="btn btn-primary btn-sm" disabled={replying || !replyContent.trim()}>
@@ -219,16 +234,16 @@ export default function TicketViewPage({ params }: { params: Promise<{ id: strin
             <h3>Timeline</h3>
             <div className="ticket-meta-row">
               <span className="ticket-meta-label">Created</span>
-              <span className="ticket-meta-value" style={{ fontSize: '0.78rem' }}>{formatDate(ticket.created_at)}</span>
+              <span className="ticket-meta-value ticket-meta-value-date">{formatDate(ticket.created_at)}</span>
             </div>
             <div className="ticket-meta-row">
               <span className="ticket-meta-label">Updated</span>
-              <span className="ticket-meta-value" style={{ fontSize: '0.78rem' }}>{formatDate(ticket.updated_at)}</span>
+              <span className="ticket-meta-value ticket-meta-value-date">{formatDate(ticket.updated_at)}</span>
             </div>
             {ticket.resolved_at && (
               <div className="ticket-meta-row">
                 <span className="ticket-meta-label">Resolved</span>
-                <span className="ticket-meta-value" style={{ fontSize: '0.78rem' }}>{formatDate(ticket.resolved_at)}</span>
+                <span className="ticket-meta-value ticket-meta-value-date">{formatDate(ticket.resolved_at)}</span>
               </div>
             )}
           </div>

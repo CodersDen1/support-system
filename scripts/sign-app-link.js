@@ -14,7 +14,7 @@ require('dotenv').config({ path: '.env.local' });
 require('dotenv').config({ path: '.env' });
 
 const SECRET = process.env.APP_LINK_SECRET;
-const BASE_URL = process.env.SUPPORT_BASE_URL || 'http://localhost:3000';
+const BASE_URL = process.env.SUPPORT_BASE_URL || 'https://tickets.supportticketer.io';
 
 const normalizeApp = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
